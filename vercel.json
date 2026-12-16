@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "buildCommand": "npm --prefix Frontend install && npm --prefix Frontend run build",
+  "outputDirectory": "Frontend/dist",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/Backend/server.js" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
