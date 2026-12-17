@@ -1,7 +1,12 @@
 {
   "version": 2,
-  "buildCommand": "npm --prefix Frontend install && npm --prefix Frontend run build",
+  "buildCommand": "npm --prefix Frontend install && npm --prefix Frontend run build && npm --prefix Backend install --omit=dev",
   "outputDirectory": "Frontend/dist",
+  "functions": {
+    "Backend/server.js": {
+      "runtime": "nodejs20.x"
+    }
+  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/Backend/server.js" },
     { "source": "/(.*)", "destination": "/index.html" }
