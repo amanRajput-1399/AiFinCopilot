@@ -14,12 +14,8 @@ import paymentRoutes from "./routes/paymentRoutes.js";
 
 dotenv.config();
 
-// Connect MongoDB
-connectDB();
-
 const app = express();
 
-// Local aur live frontend dono allow karne ke liye CORS
 const allowedOrigins = [
   "http://localhost:5173",
   process.env.FRONTEND_URL,
@@ -40,16 +36,31 @@ app.use(
 
 app.use(express.json({ limit: "10mb" }));
 
+// Ensure DB is connected before handling /api requests
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error("DB Connection Error:", err);
+    return res.status(500).json({ message: "Database connection failed" });
+  }
+});
+
 // Routes API Endpoints
 app.use("/api/auth", authRoutes);
 app.use("/api/expenses", expenseRoutes);
-app.use("/api/ai", expenseRoutes); // Enables /api/ai/debt-strategy & /api/ai/chat endpoints
+app.use("/api/ai", expenseRoutes);
 app.use("/api/payment", paymentRoutes);
 
 const PORT = process.env.PORT || 5000;
 
 if (!process.env.VERCEL) {
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    })
+    .catch((err) => console.error("Local DB start failed:", err));
 }
 
 export default app;
