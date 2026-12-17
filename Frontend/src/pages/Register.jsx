@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, User, Bot } from "lucide-react";
-import axios from "axios";
+import API from "../api/axios";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -24,7 +24,7 @@ const Register = () => {
     setLoading(true);
 
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/register", formData);
+        const res = await API.post("/auth/register", formData);
 
       if (res.data.token || res.data) {
         // Purane User Session Clear Karein

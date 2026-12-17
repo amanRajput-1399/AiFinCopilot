@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, Bot } from "lucide-react";
-import axios from "axios";
+import API from "../api/axios";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -23,7 +23,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/login", formData);
+       const res = await API.post("/auth/login", formData);
 
       if (res.status === 200 || res.data) {
         // Clear previous local storage items
