@@ -74,19 +74,29 @@ const AIChatDrawer = ({ onClose }) => {
       };
 
       // Primary AI endpoint hit
-      const res = await API.post('/chat', payload, config)
-     .catch(() => API.post('/ai/chat', payload, config));
+      // Direct working endpoint (no 404 fallback)
+const res = await API.post('/ai/chat', payload, config);
 
-      const aiReply = res.data?.reply || res.data?.message || res.data?.response;
+let aiReply = res.data?.reply || res.data?.message || res.data?.response;
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          sender: 'bot',
-          text: aiReply || "Mujhe aapka query samajhne me dikkat aayi. Kripya dubara try karein."
-        }
-      ]);
+// Agar AI reply stringified JSON ho: '{ "response": "..." }'
+if (typeof aiReply === 'string') {
+  try {
+    const parsed = JSON.parse(aiReply);
+    if (parsed?.response) aiReply = parsed.response;
+  } catch {
+    // Plain text hai, aise hi rehne do
+  }
+}
+
+setMessages((prev) => [
+  ...prev,
+  {
+    id: Date.now() + 1,
+    sender: 'bot',
+    text: aiReply || "i don't understand your query please retry."
+  }
+]);
     } catch (err) {
       console.error("AI Assistant API Error:", err);
       setMessages((prev) => [
