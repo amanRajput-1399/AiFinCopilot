@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import  { useState } from 'react';
+import API from '../api/axios';
 import { Mic, Send, Paperclip, Loader2, Sparkles } from 'lucide-react';
 
 const ExpenseForm = ({ onExpenseAdded }) => {
@@ -39,11 +39,7 @@ const ExpenseForm = ({ onExpenseAdded }) => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.post(
-        'http://localhost:5000/api/expenses/ai-log',
-        { prompt: inputText },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const res = await API.post('/expenses/ai-log', { prompt: inputText });
 
       setInputText('');
       if (onExpenseAdded) onExpenseAdded(res.data.expense);
@@ -66,16 +62,9 @@ const ExpenseForm = ({ onExpenseAdded }) => {
     setOcrLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.post(
-        'http://localhost:5000/api/expenses/ocr-scan',
-        formData,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await API.post('/expenses/ocr-scan', formData, {
+  headers: { 'Content-Type': 'multipart/form-data' },
+});
 
       if (onExpenseAdded) onExpenseAdded(res.data.expense);
       alert('Receipt scan and expense add!');

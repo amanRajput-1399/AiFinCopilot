@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, Calculator, Plus, Trash2, Cpu, Layers, Lightbulb, Loader2, Lock, ArrowUpRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API from '../api/axios'; 
 
 const Analytics = () => {
   const navigate = useNavigate();
@@ -70,12 +70,7 @@ const Analytics = () => {
     if (!currentExpenses || currentExpenses.length === 0) return;
     setAiLoading(true);
     try {
-      const token = localStorage.getItem('token');
-      const res = await axios.post(
-        'http://localhost:5000/api/expenses/ai-suggestions',
-        { expenses: currentExpenses },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const res = await API.post('/expenses/ai-suggestions', { expenses: currentExpenses });
 
       if (res.data?.success) {
         setAiSuggestions(res.data.suggestions || {});
@@ -92,12 +87,7 @@ const Analytics = () => {
     if (!isPro || !currentLoans || currentLoans.length === 0) return;
     setDebtAILoading(true);
     try {
-      const token = localStorage.getItem('token');
-      const res = await axios.post(
-        'http://localhost:5000/api/ai/debt-strategy',
-        { debts: currentLoans },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const res = await API.post('/ai/debt-strategy', { debts: currentLoans });
 
       if (res.data?.strategy) {
         setAiDebtStrategy(res.data.strategy);

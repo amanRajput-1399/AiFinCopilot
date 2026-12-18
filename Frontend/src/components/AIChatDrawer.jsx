@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, Bot, Loader2 } from 'lucide-react';
-import axios from 'axios';
+import API from '../api/axios';
 
 const AIChatDrawer = ({ onClose }) => {
   const [userName, setUserName] = useState('User');
@@ -74,8 +74,8 @@ const AIChatDrawer = ({ onClose }) => {
       };
 
       // Primary AI endpoint hit
-      const res = await axios.post('http://localhost:5000/api/chat', payload, config)
-        .catch(() => axios.post('http://localhost:5000/api/ai/chat', payload, config));
+      const res = await API.post('/chat', payload, config)
+     .catch(() => API.post('/ai/chat', payload, config));
 
       const aiReply = res.data?.reply || res.data?.message || res.data?.response;
 

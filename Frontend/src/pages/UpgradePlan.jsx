@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Zap, Sparkles, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API from '../api/axios'; 
 
 const UpgradePlan = () => {
   const [loading, setLoading] = useState(false);
@@ -34,15 +34,11 @@ const UpgradePlan = () => {
 
     try {
       // 1. Backend Order Session Creation
-      const response = await axios.post(
-        'http://localhost:5000/api/payment/create-order',
-        { amount: 299 },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
+      const response = await API.post(
+  '/payment/create-order',
+  { amount: 299 },
+  { headers: { Authorization: `Bearer ${token}` } }
+);
 
       const sessionId = response.data?.payment_session_id;
       const orderId = response.data?.order_id;
@@ -66,11 +62,11 @@ const UpgradePlan = () => {
       // 2. Verification Function (Post Payment)
       const verifyPaymentStatus = async () => {
         try {
-          const verifyRes = await axios.post(
-            'http://localhost:5000/api/payment/verify-payment',
-            { orderId },
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
+          const verifyRes = await API.post(
+  '/payment/verify-payment',
+  { orderId },
+  { headers: { Authorization: `Bearer ${token}` } }
+);
 
           if (verifyRes.data?.success || verifyRes.data?.status === "SUCCESS") {
             const updatedUserFromServer = verifyRes.data.user || {};
